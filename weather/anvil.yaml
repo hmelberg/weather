@@ -1,0 +1,7 @@
+allow_embedding: false
+package_name: Weather
+name: Weather
+startup_form: Form1
+runtime_options: {version: 2, client_version: '3', server_spec: {base: full}, server_version: python3-full}
+metadata: {title: Weather}
+services: []
