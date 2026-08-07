@@ -13,7 +13,6 @@ required. Historical data only; the most recent ~5 days aren't available
 The core lookup logic (`server_code/weather_logic.py`) has no Anvil
 dependency and is unit tested with plain `pytest`:
 
-    cd weather
     python -m pytest tests/ -v
 
 `server_code/weather_service.py` and `client_code/Form1` require a live
@@ -50,6 +49,8 @@ Returns JSON with `resolved_place`, `resolved_country`, `date`, `hour_used`,
 `temperature_c`, `precipitation_mm`, `wind_speed_kmh`, `wind_direction_deg`,
 `relative_humidity_pct` — or `{"error": "..."}` on failure (place not
 found, ambiguous country, date out of range, or an upstream API problem).
+Times, including `hour_used`, are in the resolved place's local timezone,
+not UTC.
 
 ## Manual end-to-end verification checklist
 
