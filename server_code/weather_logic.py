@@ -41,7 +41,7 @@ def select_geocoding_result(results, country=None):
         raise WeatherLookupError("Couldn't find that place.")
     if country:
         for result in results:
-            if result.get("country", "").strip().lower() == country.strip().lower():
+            if (result.get("country") or "").strip().lower() == country.strip().lower():
                 return result
         raise WeatherLookupError(
             "Found places matching that name, but none in '{}'.".format(country)

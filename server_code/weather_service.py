@@ -18,10 +18,12 @@ HOURLY_VARIABLES = (
 def _lookup_weather(place, country, date, time):
     if not place or not place.strip():
         raise WeatherLookupError("Please enter a place name.")
+    place = place.strip()
 
     target_date = weather_logic.parse_date(date)
     target_time = weather_logic.parse_time(time)
     weather_logic.validate_date_is_historical(target_date)
+    date_str = target_date.isoformat()
 
     geo_response = requests.get(
         GEOCODING_URL,
@@ -37,8 +39,8 @@ def _lookup_weather(place, country, date, time):
         params={
             "latitude": place_info["latitude"],
             "longitude": place_info["longitude"],
-            "start_date": date,
-            "end_date": date,
+            "start_date": date_str,
+            "end_date": date_str,
             "hourly": HOURLY_VARIABLES,
             "timezone": place_info.get("timezone", "GMT"),
         },
@@ -49,24 +51,25 @@ def _lookup_weather(place, country, date, time):
 
     target_dt = datetime.datetime.combine(target_date, target_time)
     index = weather_logic.pick_nearest_hour(hourly, target_dt)
-    return weather_logic.build_result(place_info, date, hourly, index)
+    return weather_logic.build_result(place_info, date_str, hourly, index)
 
 
-@anvil.server.callable
-def get_weather(place, country, date, time):
+def _safe_lookup(place, country, date, time):
     try:
         return _lookup_weather(place, country, date, time)
     except WeatherLookupError as e:
         return {"error": str(e)}
     except requests.RequestException:
         return {"error": "Couldn't reach the weather service. Try again shortly."}
+    except Exception:
+        return {"error": "Unexpected response from the weather service."}
+
+
+@anvil.server.callable
+def get_weather(place, country, date, time):
+    return _safe_lookup(place, country, date, time)
 
 
 @anvil.server.http_endpoint("/weather")
 def weather_endpoint(**q):
-    try:
-        return _lookup_weather(q.get("place"), q.get("country"), q.get("date"), q.get("time"))
-    except WeatherLookupError as e:
-        return {"error": str(e)}
-    except requests.RequestException:
-        return {"error": "Couldn't reach the weather service. Try again shortly."}
+    return _safe_lookup(q.get("place"), q.get("country"), q.get("date"), q.get("time"))
