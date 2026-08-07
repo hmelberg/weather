@@ -34,3 +34,16 @@ def validate_date_is_historical(target_date, today=None):
             "'{}' is too recent or in the future; historical data is only "
             "available up to {}.".format(target_date.isoformat(), cutoff.isoformat())
         )
+
+
+def select_geocoding_result(results, country=None):
+    if not results:
+        raise WeatherLookupError("Couldn't find that place.")
+    if country:
+        for result in results:
+            if result.get("country", "").strip().lower() == country.strip().lower():
+                return result
+        raise WeatherLookupError(
+            "Found places matching that name, but none in '{}'.".format(country)
+        )
+    return results[0]

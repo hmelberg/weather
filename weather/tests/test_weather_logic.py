@@ -71,3 +71,42 @@ def test_validate_date_is_historical_rejects_too_recent():
 def test_validate_date_is_historical_accepts_valid_past_date():
     today = datetime.date(2026, 8, 7)
     weather_logic.validate_date_is_historical(datetime.date(2024, 6, 1), today=today)
+
+
+def test_select_geocoding_result_no_results():
+    try:
+        weather_logic.select_geocoding_result([], country="Norway")
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_select_geocoding_result_matches_country():
+    results = [
+        {"name": "Bergen", "country": "United States"},
+        {"name": "Bergen", "country": "Norway"},
+    ]
+    result = weather_logic.select_geocoding_result(results, country="Norway")
+    assert result["country"] == "Norway"
+
+
+def test_select_geocoding_result_country_match_is_case_insensitive():
+    results = [{"name": "Bergen", "country": "Norway"}]
+    result = weather_logic.select_geocoding_result(results, country="norway")
+    assert result["country"] == "Norway"
+
+
+def test_select_geocoding_result_no_country_given_returns_top_result():
+    results = [{"name": "Bergen", "country": "Norway"}, {"name": "Bergen", "country": "United States"}]
+    result = weather_logic.select_geocoding_result(results, country=None)
+    assert result["name"] == "Bergen"
+    assert result["country"] == "Norway"
+
+
+def test_select_geocoding_result_country_not_found():
+    results = [{"name": "Bergen", "country": "Norway"}]
+    try:
+        weather_logic.select_geocoding_result(results, country="Sweden")
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
