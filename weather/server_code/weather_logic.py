@@ -10,7 +10,7 @@ MIN_DAYS_AGO = 5
 
 def parse_date(date_str):
     try:
-        return datetime.date.fromisoformat(date_str)
+        return datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
     except (TypeError, ValueError):
         raise WeatherLookupError(
             "'{}' is not a valid date (use YYYY-MM-DD).".format(date_str)

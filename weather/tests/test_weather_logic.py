@@ -20,6 +20,24 @@ def test_parse_date_invalid():
         pass
 
 
+def test_parse_date_rejects_iso_week_format():
+    """ISO week-date strings like 2024-W23-6 should be rejected (not YYYY-MM-DD)."""
+    try:
+        weather_logic.parse_date("2024-W23-6")
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_parse_date_rejects_compact_format():
+    """Compact format like 20240601 should be rejected (not YYYY-MM-DD)."""
+    try:
+        weather_logic.parse_date("20240601")
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
 def test_parse_time_valid():
     assert weather_logic.parse_time("14:00") == datetime.time(14, 0)
 
