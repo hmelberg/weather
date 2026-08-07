@@ -1,7 +1,14 @@
 allow_embedding: false
-package_name: Weather
-name: Weather
-startup_form: Form1
-runtime_options: {version: 2, client_version: '3', server_spec: {base: full}, server_version: python3-full}
 metadata: {title: Weather}
-services: []
+name: Weather
+package_name: Weather
+runtime_options:
+  client_version: '3'
+  server_spec: {base: full}
+  server_version: python3-full
+  version: 2
+services:
+- client_config: {enable_v2: true}
+  server_config: {}
+  source: /runtime/services/tables.yml
+startup_form: Form1

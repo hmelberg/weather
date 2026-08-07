@@ -1,4 +1,5 @@
-container:
-  type: ColumnPanel
-  properties: {}
 components: []
+container:
+  properties: {}
+  type: ColumnPanel
+is_package: true

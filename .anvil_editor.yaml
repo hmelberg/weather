@@ -1,0 +1,9 @@
+unique_ids:
+  assets: {}
+  forms:
+    Form1: GVBEC52PZDUTGK2MICVE2JMH2OAS2FCN
+  modules: {}
+  scripts: {}
+  server_modules:
+    weather_logic: HUAW2UUU4BQANBRP5SQCPV7DGCDZ7X3R
+    weather_service: PXKO5BYIZJZQSJ45LECLDWW6ZGOUMGQZ
