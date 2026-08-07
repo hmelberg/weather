@@ -1,0 +1,36 @@
+import datetime
+
+
+class WeatherLookupError(Exception):
+    """Raised for any user-facing weather lookup failure."""
+
+
+MIN_DAYS_AGO = 5
+
+
+def parse_date(date_str):
+    try:
+        return datetime.date.fromisoformat(date_str)
+    except (TypeError, ValueError):
+        raise WeatherLookupError(
+            "'{}' is not a valid date (use YYYY-MM-DD).".format(date_str)
+        )
+
+
+def parse_time(time_str):
+    try:
+        return datetime.datetime.strptime(time_str, "%H:%M").time()
+    except (TypeError, ValueError):
+        raise WeatherLookupError(
+            "'{}' is not a valid time (use HH:MM).".format(time_str)
+        )
+
+
+def validate_date_is_historical(target_date, today=None):
+    today = today or datetime.date.today()
+    cutoff = today - datetime.timedelta(days=MIN_DAYS_AGO)
+    if target_date > cutoff:
+        raise WeatherLookupError(
+            "'{}' is too recent or in the future; historical data is only "
+            "available up to {}.".format(target_date.isoformat(), cutoff.isoformat())
+        )

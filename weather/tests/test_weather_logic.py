@@ -1,0 +1,55 @@
+import datetime
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "server_code"))
+
+import weather_logic
+from weather_logic import WeatherLookupError
+
+
+def test_parse_date_valid():
+    assert weather_logic.parse_date("2024-06-01") == datetime.date(2024, 6, 1)
+
+
+def test_parse_date_invalid():
+    try:
+        weather_logic.parse_date("not-a-date")
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_parse_time_valid():
+    assert weather_logic.parse_time("14:00") == datetime.time(14, 0)
+
+
+def test_parse_time_invalid():
+    try:
+        weather_logic.parse_time("2pm")
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_validate_date_is_historical_rejects_future():
+    today = datetime.date(2026, 8, 7)
+    try:
+        weather_logic.validate_date_is_historical(datetime.date(2026, 8, 10), today=today)
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_validate_date_is_historical_rejects_too_recent():
+    today = datetime.date(2026, 8, 7)
+    try:
+        weather_logic.validate_date_is_historical(datetime.date(2026, 8, 5), today=today)
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_validate_date_is_historical_accepts_valid_past_date():
+    today = datetime.date(2026, 8, 7)
+    weather_logic.validate_date_is_historical(datetime.date(2024, 6, 1), today=today)
