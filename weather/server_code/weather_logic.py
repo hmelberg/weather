@@ -47,3 +47,32 @@ def select_geocoding_result(results, country=None):
             "Found places matching that name, but none in '{}'.".format(country)
         )
     return results[0]
+
+
+def pick_nearest_hour(hourly, target_dt):
+    times = hourly.get("time") or []
+    if not times:
+        raise WeatherLookupError("No hourly data returned for that date.")
+    parsed_times = [datetime.datetime.fromisoformat(t) for t in times]
+    diffs = [abs((t - target_dt).total_seconds()) for t in parsed_times]
+    return diffs.index(min(diffs))
+
+
+def build_result(place_info, date_str, hourly, index):
+    def value_at(variable):
+        values = hourly.get(variable)
+        if not values or index >= len(values):
+            return None
+        return values[index]
+
+    return {
+        "resolved_place": place_info.get("name"),
+        "resolved_country": place_info.get("country"),
+        "date": date_str,
+        "hour_used": hourly["time"][index],
+        "temperature_c": value_at("temperature_2m"),
+        "precipitation_mm": value_at("precipitation"),
+        "wind_speed_kmh": value_at("wind_speed_10m"),
+        "wind_direction_deg": value_at("wind_direction_10m"),
+        "relative_humidity_pct": value_at("relative_humidity_2m"),
+    }

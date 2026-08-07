@@ -110,3 +110,62 @@ def test_select_geocoding_result_country_not_found():
         assert False, "expected WeatherLookupError"
     except WeatherLookupError:
         pass
+
+
+def test_pick_nearest_hour_exact_match():
+    hourly = {"time": ["2024-06-01T13:00", "2024-06-01T14:00", "2024-06-01T15:00"]}
+    target = datetime.datetime(2024, 6, 1, 14, 0)
+    assert weather_logic.pick_nearest_hour(hourly, target) == 1
+
+
+def test_pick_nearest_hour_rounds_to_closest():
+    hourly = {"time": ["2024-06-01T13:00", "2024-06-01T14:00", "2024-06-01T15:00"]}
+    target = datetime.datetime(2024, 6, 1, 14, 40)
+    assert weather_logic.pick_nearest_hour(hourly, target) == 2
+
+
+def test_pick_nearest_hour_ties_prefer_earlier_index():
+    hourly = {"time": ["2024-06-01T13:00", "2024-06-01T15:00"]}
+    target = datetime.datetime(2024, 6, 1, 14, 0)
+    assert weather_logic.pick_nearest_hour(hourly, target) == 0
+
+
+def test_pick_nearest_hour_no_data_raises():
+    try:
+        weather_logic.pick_nearest_hour({"time": []}, datetime.datetime(2024, 6, 1, 14, 0))
+        assert False, "expected WeatherLookupError"
+    except WeatherLookupError:
+        pass
+
+
+def test_build_result_extracts_matching_values():
+    place_info = {"name": "Bergen", "country": "Norway"}
+    hourly = {
+        "time": ["2024-06-01T13:00", "2024-06-01T14:00"],
+        "temperature_2m": [10.0, 12.5],
+        "precipitation": [0.0, 0.2],
+        "wind_speed_10m": [5.0, 6.0],
+        "wind_direction_10m": [180, 190],
+        "relative_humidity_2m": [80, 78],
+    }
+    result = weather_logic.build_result(place_info, "2024-06-01", hourly, 1)
+    assert result == {
+        "resolved_place": "Bergen",
+        "resolved_country": "Norway",
+        "date": "2024-06-01",
+        "hour_used": "2024-06-01T14:00",
+        "temperature_c": 12.5,
+        "precipitation_mm": 0.2,
+        "wind_speed_kmh": 6.0,
+        "wind_direction_deg": 190,
+        "relative_humidity_pct": 78,
+    }
+
+
+def test_build_result_missing_variable_is_none():
+    place_info = {"name": "Bergen", "country": "Norway"}
+    hourly = {"time": ["2024-06-01T14:00"], "temperature_2m": [12.5]}
+    result = weather_logic.build_result(place_info, "2024-06-01", hourly, 0)
+    assert result["temperature_c"] == 12.5
+    assert result["precipitation_mm"] is None
+    assert result["wind_speed_kmh"] is None
